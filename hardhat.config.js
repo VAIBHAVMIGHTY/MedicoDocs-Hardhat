@@ -14,10 +14,19 @@ require("dotenv").config()
 const GOERLI_RPC_URL =
     process.env.GOERLI_RPC_URL || "https://eth-goerli.alchemyapi.io/v2/your-api-key"
 
-const OWNER_PRIVATE_KEY = process.env.OWNER_PRIVATE_KEY || "0x"
-const HOSPITAL_PRIVATE_KEY = process.env.HOSPITAL_PRIVATE_KEY || "0x"
-const DOCTOR_PRIVATE_KEY = process.env.DOCTOR_PRIVATE_KEY || "0x"
-const PATIENT_PRIVATE_KEY = process.env.PATIENT_PRIVATE_KEY || "0x"
+const OWNER_PRIVATE_KEY = process.env.OWNER_PRIVATE_KEY || ""
+const HOSPITAL_PRIVATE_KEY = process.env.HOSPITAL_PRIVATE_KEY || ""
+const DOCTOR_PRIVATE_KEY = process.env.DOCTOR_PRIVATE_KEY || ""
+const PATIENT_PRIVATE_KEY = process.env.PATIENT_PRIVATE_KEY || ""
+
+// Only include well-formed private keys so local runs work without testnet keys.
+// (Hardhat validates every network's accounts at config load time.)
+const testnetAccounts = [
+    OWNER_PRIVATE_KEY,
+    HOSPITAL_PRIVATE_KEY,
+    DOCTOR_PRIVATE_KEY,
+    PATIENT_PRIVATE_KEY,
+].filter((k) => /^0x[0-9a-fA-F]{64}$/.test(k))
 
 // optional
 const MNEMONIC = process.env.MNEMONIC || "your mnemonic"
@@ -40,31 +49,15 @@ module.exports = {
         },
         goerli: {
             url: GOERLI_RPC_URL,
-            accounts:
-                OWNER_PRIVATE_KEY !== undefined
-                    ? [
-                          OWNER_PRIVATE_KEY,
-                          HOSPITAL_PRIVATE_KEY,
-                          DOCTOR_PRIVATE_KEY,
-                          PATIENT_PRIVATE_KEY,
-                      ]
-                    : [],
+            accounts: testnetAccounts,
             saveDeployments: true,
             chainId: 5,
             blockConfirmations: 6,
             allowUnlimitedContractSize: true,
         },
         sepolia: {
-            url: "https://rpc.sepolia.org",
-            accounts:
-                OWNER_PRIVATE_KEY !== undefined
-                    ? [
-                          OWNER_PRIVATE_KEY,
-                          HOSPITAL_PRIVATE_KEY,
-                          DOCTOR_PRIVATE_KEY,
-                          PATIENT_PRIVATE_KEY,
-                      ]
-                    : [],
+            url: process.env.SEPOLIA_RPC_URL || "https://rpc.sepolia.org",
+            accounts: testnetAccounts,
             chainId: 11155111,
             gas: 2100000,
             gasPrice: 8000000000,
